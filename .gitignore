@@ -1,0 +1,19 @@
+# Credentials (SWIM login etc.)
+.env
+.env.*
+!.env.example
+usage
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+
+# Output
+*.kml
+xml/
+
+# macOS
+.DS_Store
