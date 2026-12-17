@@ -7,6 +7,7 @@ Small command-line tools for fetching NOTAM / TFR information.
 | Script | Source | Auth |
 |---|---|---|
 | `swim_dnotam.py` | Digital NOTAM from JCAB **SWIM** portal (Japan) | SWIM account required |
+| `swim_aip.py` | AIP files (PDF, airspace KML, etc.) from JCAB **SWIM** (Japan) | SWIM account required |
 | `faa_tfr.py` | Temporary Flight Restrictions from **tfr.faa.gov** (US) | none |
 
 Output messages and help text are in Japanese.
@@ -84,6 +85,45 @@ present, they follow the text as e.g. `GND - 821FT AGL`.
 
 Note: this uses the portal's internal web endpoints, not a documented public
 API. It may break if the portal changes.
+
+## swim_aip.py — SWIM AIP files
+
+Fetches AIP PDFs, airspace KML and other files from the SWIM "AIP File Download
+Service" (S2002). Uses the same SWIM account and environment variables as
+`swim_dnotam.py`; nothing is available without logging in.
+
+### Usage
+
+```sh
+python swim_aip.py ls                                  # top-level listing
+python swim_aip.py ls '1_AIP(PDF)/20261126'            # folder contents
+python swim_aip.py get '1_AIP(PDF)/20261126/ENR_20261201.pdf' -o ./aip   # download
+python swim_aip.py kml Civil_training                  # civil training areas as TSV
+python swim_aip.py kml Civil_training --grep CK21      # filter rows
+python swim_aip.py kml Civil_training --save ./kml     # also save the KML file
+```
+
+| Subcommand | Description |
+|---|---|
+| `ls [PATH]` | List a folder (size, modified time, path) |
+| `get PATH... [-o DIR]` | Download files (not folders) |
+| `kml NAME` | Pick the one KML under `3_AIP(Shapefile, KML)` for the current AIRAC whose file name contains `NAME`, and print each feature's attributes as TSV |
+
+`kml` options:
+
+| Option | Description |
+|---|---|
+| `--grep REGEX` | Only rows where any attribute matches (case-insensitive) |
+| `--airac YYYYMMDD` | AIRAC folder (default: latest one effective today) |
+| `--save DIR` | Also save the KML file into `DIR` |
+
+Notes:
+
+- The service is a Nextcloud public share read over WebDAV after login. The
+  share URL is looked up from the portal on each run.
+- The server sometimes returns 503; requests are retried a few times.
+- Each row is one KML feature. An airspace may be split into several features.
+  For combined features, per-part altitudes are in `RMK_ALT`.
 
 ## faa_tfr.py — FAA TFR
 
